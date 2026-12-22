@@ -1,4 +1,4 @@
-# pa2_u3_p7_ec
+# pa2_u3_p7_ag
 
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
 
