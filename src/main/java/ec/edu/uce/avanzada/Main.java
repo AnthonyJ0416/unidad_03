@@ -2,10 +2,10 @@ package ec.edu.uce.avanzada;
 
 import java.time.LocalDate;
 
-import ec.edu.uce.avanzada.application.PasaporteService;
-import ec.edu.uce.avanzada.application.PersonaService;
-import ec.edu.uce.avanzada.domain.model.Pasaporte;
-import ec.edu.uce.avanzada.domain.model.Persona;
+import ec.edu.uce.avanzada.application.CuentaService;
+import ec.edu.uce.avanzada.application.TarjetaDebitoService;
+import ec.edu.uce.avanzada.domain.model.Cuenta;
+import ec.edu.uce.avanzada.domain.model.TarjetaDebito;
 import io.quarkus.runtime.Quarkus;
 import io.quarkus.runtime.QuarkusApplication;
 import io.quarkus.runtime.annotations.QuarkusMain;
@@ -15,45 +15,47 @@ import jakarta.inject.Inject;
 public class Main implements QuarkusApplication {
 
     @Inject
-    PersonaService personaService;
+    CuentaService cuentaService;
+
     @Inject
-    PasaporteService pasaporteService;
+    TarjetaDebitoService tarjetaDebitoService;
 
     @Override
     public int run(String... args) throws Exception {
-
-        /* 
         System.out.println("hola quarkus");
-        // insertarPersona sin pasaporte
-        Persona persona1 = new Persona();
-        persona1.setNombre("Pepito");
-        persona1.setCedula("1717377574");
-        this.personaService.insertar(persona1);
 
-        // insertarPersona con pasaporte
-        // insertarPersona sin pasaporte
-        Persona persona2 = new Persona();
-        persona2.setNombre("Pepito");
-        persona2.setCedula("1717377574");
-        this.personaService.insertar(persona2);
-        
-        Pasaporte pasaporte = new Pasaporte();
-        pasaporte.setFechaEmision(LocalDate.now());
-        pasaporte.setNumero("11111111-11");
-        pasaporte.setPersona(persona2);
-        this.pasaporteService.insertar(pasaporte);
+        // Insertar Cuenta sin TarjetaDebito
+        Cuenta cuenta1 = new Cuenta();
+        cuenta1.setNumero("001-100001");
+        cuenta1.setCedulaTitular("1717377574");
+        cuenta1.setSaldo(500.0);
+        this.cuentaService.insertar(cuenta1);
 
-        */
+        // Insertar Cuenta con TarjetaDebito
+        Cuenta cuenta2 = new Cuenta();
+        cuenta2.setNumero("001-100002");
+        cuenta2.setCedulaTitular("1717377574");
+        cuenta2.setSaldo(1200.0);
+        this.cuentaService.insertar(cuenta2);
 
-        Persona persona = this.personaService.buscarPorId(2);
-        System.out.println(persona.toString());
-        Pasaporte pasaporte = this.pasaporteService.buscarPorId(1);
-        System.out.println(pasaporte.toString());
+        TarjetaDebito tarjetaDebito = new TarjetaDebito();
+        tarjetaDebito.setNumero("11111111-11");
+        tarjetaDebito.setFechaVencimiento(LocalDate.now().plusYears(4));
+        tarjetaDebito.setCodigoSeguridad("123");
+        tarjetaDebito.setCuenta(cuenta2);
+        this.tarjetaDebitoService.insertar(tarjetaDebito);
+
+        // Consulta final
+        Cuenta cuentaConsultada = this.cuentaService.buscarPorId(cuenta2.getId());
+        System.out.println(cuentaConsultada != null ? cuentaConsultada.toString() : "Cuenta no encontrada");
+
+        TarjetaDebito tarjetaConsultada = this.tarjetaDebitoService.buscarPorId(tarjetaDebito.getId());
+        System.out.println(tarjetaConsultada != null ? tarjetaConsultada.toString() : "TarjetaDebito no encontrada");
+
         return 0;
     }
 
     public static void main(String... args) {
         Quarkus.run(Main.class, args);
     }
-
 }
