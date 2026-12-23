@@ -21,14 +21,8 @@ public class Main implements QuarkusApplication {
 
     @Override
     public int run(String... args) throws Exception {
-
-        /* 
+/* 
         System.out.println("hola quarkus");
-        // insertarPersona sin pasaporte
-        Persona persona1 = new Persona();
-        persona1.setNombre("Pepito");
-        persona1.setCedula("1717377574");
-        this.personaService.insertar(persona1);
 
         // insertarPersona con pasaporte
         // insertarPersona sin pasaporte
@@ -36,19 +30,32 @@ public class Main implements QuarkusApplication {
         persona2.setNombre("Pepito");
         persona2.setCedula("1717377574");
         this.personaService.insertar(persona2);
-        
-        Pasaporte pasaporte = new Pasaporte();
-        pasaporte.setFechaEmision(LocalDate.now());
-        pasaporte.setNumero("11111111-11");
-        pasaporte.setPersona(persona2);
-        this.pasaporteService.insertar(pasaporte);
+
+        Pasaporte pasaporte2 = new Pasaporte();
+        pasaporte2.setFechaEmision(LocalDate.now());
+        pasaporte2.setNumero("11111111-11");
+        pasaporte2.setPersona(persona2);
+        this.pasaporteService.insertar(pasaporte2);
+
+        /*
+         * Persona persona = this.personaService.buscarPorId(2);
+         * System.out.println(persona.toString());
+         * Pasaporte pasaporte = this.pasaporteService.buscarPorId(1);
+         * System.out.println(pasaporte.toString());
+         * 
+         */
+
+
+        Pasaporte pass = this.pasaporteService.buscarPorId(2);
+        System.out.println(pass.getNumero());
+        System.out.println(pass.getFechaEmision());
+
+        /* 
+        Persona per = pass.getPersona();
+        System.err.println(per.toString());
 
         */
 
-        Persona persona = this.personaService.buscarPorId(2);
-        System.out.println(persona.toString());
-        Pasaporte pasaporte = this.pasaporteService.buscarPorId(1);
-        System.out.println(pasaporte.toString());
         return 0;
     }
 
