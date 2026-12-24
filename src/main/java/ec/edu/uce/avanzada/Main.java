@@ -1,11 +1,13 @@
 package ec.edu.uce.avanzada;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
-import ec.edu.uce.avanzada.application.PasaporteService;
-import ec.edu.uce.avanzada.application.PersonaService;
-import ec.edu.uce.avanzada.domain.model.Pasaporte;
-import ec.edu.uce.avanzada.domain.model.Persona;
+import ec.edu.uce.avanzada.application.ClienteService;
+import ec.edu.uce.avanzada.application.PedidoService;
+import ec.edu.uce.avanzada.domain.model.Cliente;
+import ec.edu.uce.avanzada.domain.model.Pedido;
 import io.quarkus.runtime.Quarkus;
 import io.quarkus.runtime.QuarkusApplication;
 import io.quarkus.runtime.annotations.QuarkusMain;
@@ -15,52 +17,61 @@ import jakarta.inject.Inject;
 public class Main implements QuarkusApplication {
 
     @Inject
-    PersonaService personaService;
+    ClienteService clienteService;
+
     @Inject
-    PasaporteService pasaporteService;
+    PedidoService pedidoService;
 
-    @Override
+  @Override
     public int run(String... args) throws Exception {
-/* 
-        System.out.println("hola quarkus");
+        // 1. Insertar Cliente con 3 Pedidos en cascada (CascadeType.PERSIST en Cliente.pedidos)
+        Cliente cliente = new Cliente();
+        cliente.setNombre("Ana Perez");
+        cliente.setCedula("1723456789");
 
-        // insertarPersona con pasaporte
-        // insertarPersona sin pasaporte
-        Persona persona2 = new Persona();
-        persona2.setNombre("Pepito");
-        persona2.setCedula("1717377574");
-        this.personaService.insertar(persona2);
+        Pedido p1 = new Pedido();
+        p1.setNumero("PED-001");
+        p1.setFecha(LocalDate.now());
+        p1.setCliente(cliente);
 
-        Pasaporte pasaporte2 = new Pasaporte();
-        pasaporte2.setFechaEmision(LocalDate.now());
-        pasaporte2.setNumero("11111111-11");
-        pasaporte2.setPersona(persona2);
-        this.pasaporteService.insertar(pasaporte2);
+        Pedido p2 = new Pedido();
+        p2.setNumero("PED-002");
+        p2.setFecha(LocalDate.now());
+        p2.setCliente(cliente);
 
-        /*
-         * Persona persona = this.personaService.buscarPorId(2);
-         * System.out.println(persona.toString());
-         * Pasaporte pasaporte = this.pasaporteService.buscarPorId(1);
-         * System.out.println(pasaporte.toString());
-         * 
-         */
+        Pedido p3 = new Pedido();
+        p3.setNumero("PED-003");
+        p3.setFecha(LocalDate.now());
+        p3.setCliente(cliente);
 
+        List<Pedido> pedidos = new ArrayList<>();
+        pedidos.add(p1);
+        pedidos.add(p2);
+        pedidos.add(p3);
+        cliente.setPedidos(pedidos);
 
-        Pasaporte pass = this.pasaporteService.buscarPorId(2);
-        System.out.println(pass.getNumero());
-        System.out.println(pass.getFechaEmision());
+        clienteService.insertar(cliente);
 
-        /* 
-        Persona per = pass.getPersona();
-        System.err.println(per.toString());
+        // 2. Insertar un Pedido directo asociado a un Cliente ya existente en BD
+        Cliente clienteExistente = clienteService.buscarPorId(cliente.getId());
 
-        */
+        Pedido p4 = new Pedido();
+        p4.setNumero("PED-004");
+        p4.setFecha(LocalDate.now());
+        p4.setCliente(clienteExistente);
+
+        pedidoService.insertar(p4);
+
+        // 3. Consultas
+        System.out.println(clienteService.buscarPorId(cliente.getId()));
+        System.out.println(pedidoService.buscarPorId(p1.getId()));
+        System.out.println(pedidoService.buscarPorId(p2.getId()));
+        System.out.println(pedidoService.buscarPorId(p3.getId()));
+        System.out.println(pedidoService.buscarPorId(p4.getId()));
 
         return 0;
     }
-
     public static void main(String... args) {
         Quarkus.run(Main.class, args);
     }
-
 }
